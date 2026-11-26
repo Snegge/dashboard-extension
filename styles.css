@@ -88,7 +88,7 @@ button {
 .dashboard {
   width: min(1120px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 54px 0 80px;
+  padding: 20px 0 48px;
 }
 
 .hero {
@@ -96,8 +96,9 @@ button {
 }
 
 .hero h2 {
-  margin: 8px 0;
-  font-size: clamp(2.4rem, 7vw, 5.2rem);
+  margin: 4px 0;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.15;
   letter-spacing: -0.06em;
 }
 
@@ -108,16 +109,16 @@ button {
 }
 
 .time {
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
 .search {
   display: grid;
   grid-template-columns: 1fr auto;
-  width: min(720px, 100%);
-  margin: 38px auto 64px;
-  padding: 7px;
+  width: min(640px, 100%);
+  margin: 18px auto 28px;
+  padding: 4px;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
@@ -126,7 +127,7 @@ button {
 
 .search input {
   min-width: 0;
-  padding: 14px 16px;
+  padding: 10px 12px;
   border: 0;
   outline: 0;
   background: transparent;
@@ -372,15 +373,7 @@ dialog::backdrop {
   }
 
   .dashboard {
-    padding-top: 38px;
-  }
-
-  .search {
-    grid-template-columns: 1fr;
-  }
-
-  .search button {
-    width: 100%;
+    padding-top: 16px;
   }
 
   .section-heading {
