@@ -396,11 +396,6 @@ dialog::backdrop {
     opacity: 1;
   }
 }
-.reorder-hint {
-  color: var(--muted);
-  font-size: 0.86rem;
-}
-
 .tile-link {
   touch-action: none;
   user-select: none;
@@ -408,15 +403,33 @@ dialog::backdrop {
 }
 
 .tile.dragging {
-  opacity: 0.55;
-  outline: 2px solid var(--primary);
+  opacity: 0.2;
+  transform: none;
+  outline: 2px dashed var(--primary);
 }
 
-.tile.dragging .tile-link {
+body:has(.drag-preview),
+body:has(.drag-preview) * {
   cursor: grabbing;
 }
 
-.tile.drop-target {
-  outline: 3px solid var(--primary);
-  background: var(--surface-muted);
+.tile.drag-preview {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  transform: scale(1.04) rotate(1deg);
+  box-shadow: var(--shadow);
+  outline: 2px solid var(--primary);
+  transition: none;
+}
+
+.drag-preview .tile-actions {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile.drag-preview {
+    transform: none;
+  }
 }

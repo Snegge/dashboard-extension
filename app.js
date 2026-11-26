@@ -294,6 +294,18 @@ function registerTileDrag(article, link, id) {
     gesture.timer = window.setTimeout(() => {
       gesture.active = true;
       suppressClick = true;
+      const rect = article.getBoundingClientRect();
+      gesture.offsetX = gesture.x - rect.left;
+      gesture.offsetY = gesture.y - rect.top;
+      gesture.preview = article.cloneNode(true);
+      gesture.preview.classList.add("drag-preview");
+      gesture.preview.setAttribute("aria-hidden", "true");
+      gesture.preview.inert = true;
+      Object.assign(gesture.preview.style, {
+        width: `${rect.width}px`, height: `${rect.height}px`,
+        left: `${rect.left}px`, top: `${rect.top}px`
+      });
+      document.body.append(gesture.preview);
       article.classList.add("dragging");
       elements.reorderStatus.textContent = "Move over another tile and release. Escape cancels.";
     }, 350);
@@ -304,25 +316,50 @@ function registerTileDrag(article, link, id) {
       if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) finish(false);
       return;
     }
+    gesture.preview.style.left = `${event.clientX - gesture.offsetX}px`;
+    gesture.preview.style.top = `${event.clientY - gesture.offsetY}px`;
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".tile");
-    gesture.target?.classList.remove("drop-target");
-    gesture.target = target && target !== article ? target : null;
-    gesture.target?.classList.add("drop-target");
+    gesture.overGrid = !!target && target.parentElement === elements.tilesGrid;
+    if (!gesture.overGrid || target === article) return;
+
+    const siblings = Array.from(elements.tilesGrid.children);
+    const positions = siblings.map((tile) => tile.getBoundingClientRect());
+    const movingForward = siblings.indexOf(article) < siblings.indexOf(target);
+    elements.tilesGrid.insertBefore(article, movingForward ? target.nextSibling : target);
+    link.setPointerCapture(gesture.pointerId);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      siblings.forEach((tile, index) => {
+        if (tile === article) return;
+        const next = tile.getBoundingClientRect();
+        tile.getAnimations().forEach((animation) => animation.cancel());
+        tile.animate([
+          { transform: `translate(${positions[index].left - next.left}px, ${positions[index].top - next.top}px)` },
+          { transform: "translate(0, 0)" }
+        ], { duration: 180, easing: "ease-out" });
+      });
+    }
   });
 
   function finish(commit) {
     if (!gesture) return;
-    const { timer, pointerId, active, target } = gesture;
+    const { timer, pointerId, active, preview, overGrid } = gesture;
+    const index = Array.from(elements.tilesGrid.children).indexOf(article);
+    const targetId = tiles[index]?.id;
     gesture = null;
     window.clearTimeout(timer);
     article.classList.remove("dragging");
-    target?.classList.remove("drop-target");
+    preview?.remove();
     if (link.hasPointerCapture(pointerId)) link.releasePointerCapture(pointerId);
     if (active) {
       elements.reorderStatus.textContent = "Move cancelled.";
       // The synthetic click follows pointerup; do not suppress a later normal click.
       window.setTimeout(() => { suppressClick = false; }, 0);
-      if (commit && target) moveTile(id, target.dataset.tileId);
+      // Restore the model order before saving so cancellation never changes stored data.
+      const children = Array.from(elements.tilesGrid.children);
+      tiles.forEach((tile) => {
+        elements.tilesGrid.append(children.find((child) => child.dataset.tileId === tile.id));
+      });
+      if (commit && overGrid && targetId !== id) moveTile(id, targetId);
     }
   }
 

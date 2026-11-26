@@ -58,40 +58,68 @@ test('prevents overlapping reorder writes', async () => {
   await first;
 });
 
-test('requires a hold, highlights the target, and commits on release', async () => {
-  const { context, run } = setup();
-  const handlers = {};
-  const timers = [];
-  const classes = new Set();
-  const targetClasses = new Set();
-  const target = {
-    dataset: { tileId: 'c' },
-    classList: { add: c => targetClasses.add(c), remove: c => targetClasses.delete(c) },
-  };
-  context.window = {
-    setTimeout: callback => { timers.push(callback); return timers.length; },
-    clearTimeout: id => { timers[id - 1] = null; },
-  };
-  context.document.elementFromPoint = () => ({ closest: () => target });
-  context.article = { classList: { add: c => classes.add(c), remove: c => classes.delete(c) } };
-  context.link = {
-    addEventListener: (name, callback) => { handlers[name] = callback; },
-    setPointerCapture() {}, hasPointerCapture: () => true, releasePointerCapture() {},
-  };
-  run("registerTileDrag(article, link, 'a')");
-  const pointer = { button: 0, isPrimary: true, pointerId: 1, clientX: 10, clientY: 10 };
-  handlers.pointerdown(pointer);
-  assert.equal(classes.has('dragging'), false);
-  timers[0]();
-  assert.equal(classes.has('dragging'), true);
-  handlers.pointermove({ ...pointer, clientX: 200 });
-  assert.equal(targetClasses.has('drop-target'), true);
-  handlers.pointerup();
-  await Promise.resolve();
-  assert.equal(run('saved.join()'), 'b,c,a');
-  assert.equal(classes.size, 0);
-  assert.equal(targetClasses.size, 0);
-  let prevented = false;
-  handlers.click({ preventDefault() { prevented = true; }, stopPropagation() {} });
-  assert.equal(prevented, true);
-});
+for (const cancel of [false, true]) {
+  test(`live drag previews order and ${cancel ? 'cancels without saving' : 'commits on release'}`, async () => {
+    const { context, run } = setup();
+    const handlers = {};
+    const timers = [];
+    const classes = new Set();
+    const grid = run('elements.tilesGrid');
+    const node = id => ({
+      dataset: { tileId: id }, parentElement: grid,
+      querySelector: () => ({ focus() {} }),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 160 }),
+      getAnimations: () => [], animate() {},
+    });
+    const article = node('a');
+    const target = node('c');
+    grid.children = [article, node('b'), target];
+    grid.append = child => {
+      grid.children.splice(grid.children.indexOf(child), 1);
+      grid.children.push(child);
+    };
+    grid.insertBefore = (child, before) => {
+      grid.children.splice(grid.children.indexOf(child), 1);
+      grid.children.splice(before ? grid.children.indexOf(before) : grid.children.length, 0, child);
+    };
+    let removed = false;
+    const preview = {
+      style: {}, classList: { add() {} }, setAttribute() {},
+      remove() { removed = true; },
+    };
+    article.cloneNode = () => preview;
+    article.classList = { add: c => classes.add(c), remove: c => classes.delete(c) };
+    context.window = {
+      setTimeout: callback => { timers.push(callback); return timers.length; },
+      clearTimeout: id => { timers[id - 1] = null; },
+      matchMedia: () => ({ matches: false }),
+    };
+    context.document.body = { append() {} };
+    context.document.elementFromPoint = () => ({ closest: () => target });
+    context.article = article;
+    context.link = {
+      addEventListener: (name, callback) => { handlers[name] = callback; },
+      setPointerCapture() {}, hasPointerCapture: () => true, releasePointerCapture() {},
+    };
+    run("registerTileDrag(article, link, 'a')");
+    const pointer = { button: 0, isPrimary: true, pointerId: 1, clientX: 10, clientY: 10 };
+    handlers.pointerdown(pointer);
+    assert.equal(classes.has('dragging'), false);
+    timers[0]();
+    assert.equal(classes.has('dragging'), true);
+    handlers.pointermove({ ...pointer, clientX: 200 });
+    assert.equal(preview.style.left, '190px');
+    assert.equal(grid.children.map(child => child.dataset.tileId).join(), 'b,c,a');
+    assert.equal(run('tiles.map(tile => tile.id).join()'), 'a,b,c');
+    if (cancel) handlers.keydown({ key: 'Escape' });
+    else handlers.pointerup();
+    await Promise.resolve();
+    assert.equal(run('saved?.join()'), cancel ? undefined : 'b,c,a');
+    assert.equal(grid.children.map(child => child.dataset.tileId).join(), 'a,b,c');
+    assert.equal(classes.size, 0);
+    assert.equal(removed, true);
+    let prevented = false;
+    handlers.click({ preventDefault() { prevented = true; }, stopPropagation() {} });
+    assert.equal(prevented, true);
+  });
+}

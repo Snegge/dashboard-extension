@@ -13,7 +13,7 @@ Für Updates `git pull` ausführen und die Extension unter `chrome://extensions`
 
 ## Kacheln anordnen
 
-Eine Kachel etwa 350 ms gedrückt halten, über die gewünschte Zielkachel ziehen und loslassen. Die Kachel wird an deren Position eingefügt; die übrigen Kacheln rücken nach. Das Raster passt sich weiterhin automatisch der Fensterbreite an. Escape oder Loslassen außerhalb der Kacheln bricht das Verschieben ab.
+Eine Kachel etwa 350 ms gedrückt halten, über die gewünschte Zielkachel ziehen und loslassen. Die Kachel folgt dem Mauszeiger; die übrigen Kacheln machen während des Ziehens animiert Platz. Das Raster passt sich weiterhin automatisch der Fensterbreite an. Escape oder Loslassen außerhalb der Kacheln bricht das Verschieben ab.
 
 Mit der Tastatur: Den Link per Tab fokussieren und mit Alt + Links/Rechts um eine Position verschieben.
 
