@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+
+  <title>Quick Tiles Dashboard</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">NEW TAB</p>
+      <h1>Dashboard</h1>
+    </div>
+
+    <button
+      id="themeButton"
+      class="secondary-button"
+      type="button"
+    >
+      Dark mode
+    </button>
+  </header>
+
+  <main class="dashboard">
+    <section class="hero" aria-labelledby="greeting">
+      <p id="dateText" class="date"></p>
+      <h2 id="greeting">Good morning</h2>
+      <p id="timeText" class="time"></p>
+    </section>
+
+    <form id="searchForm" class="search" role="search">
+      <label class="sr-only" for="searchInput">
+        Search Google
+      </label>
+
+      <input
+        id="searchInput"
+        name="query"
+        type="search"
+        placeholder="Search Google"
+        autocomplete="off"
+      >
+
+      <button type="submit">
+        Search
+      </button>
+    </form>
+
+    <section
+      class="tiles-section"
+      aria-labelledby="tilesHeading"
+    >
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">QUICK NAVIGATION</p>
+          <h2 id="tilesHeading">Your links</h2>
+        </div>
+
+        <button
+          id="addTileButton"
+          class="primary-button"
+          type="button"
+        >
+          Add tile
+        </button>
+      </div>
+
+      <p class="reorder-hint">Hold a tile to move it. Keyboard: focus a link, then Alt + Left/Right.</p>
+      <p id="reorderStatus" class="sr-only" role="status"></p>
+
+      <div
+        id="tilesGrid"
+        class="tiles-grid"
+        aria-live="polite"
+      ></div>
+
+      <p
+        id="emptyMessage"
+        class="empty-message"
+        hidden
+      >
+        You have no tiles yet. Add your first quick link.
+      </p>
+    </section>
+  </main>
+
+  <dialog id="tileDialog">
+    <form id="tileForm" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">QUICK LINK</p>
+          <h2 id="dialogTitle">Add tile</h2>
+        </div>
+
+        <button
+          id="closeDialogButton"
+          class="icon-button"
+          type="button"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
+
+      <input id="tileId" type="hidden">
+
+      <label for="tileTitle">
+        Title
+      </label>
+
+      <input
+        id="tileTitle"
+        type="text"
+        maxlength="40"
+        placeholder="GitHub"
+        required
+      >
+
+      <label for="tileUrl">
+        URL
+      </label>
+
+      <input
+        id="tileUrl"
+        type="text"
+        placeholder="https://github.com"
+        required
+      >
+
+      <p
+        id="formError"
+        class="form-error"
+        role="alert"
+      ></p>
+
+      <div class="dialog-actions">
+        <button
+          id="cancelButton"
+          class="secondary-button"
+          type="button"
+        >
+          Cancel
+        </button>
+
+        <button
+          class="primary-button"
+          type="submit"
+        >
+          Save tile
+        </button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
